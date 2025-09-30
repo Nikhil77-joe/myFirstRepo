@@ -1,16 +1,30 @@
 import boto3
-import os
 
 def lambda_handler(event, context):
     s3 = boto3.client('s3')
     
-    bucket_name = 'mybucket-nik-v'
-    object_key = 'C:\Users\pc\Downloads\Untitled design.png'
-    file_content = b'This is just some example content or a file you read in'
-
-    s3.put_object(Bucket=mybucket-nik-v, Key=object_key, Body=file_content)
+    bucket_name = 'aeternum-test1'
     
-    return {
-        'statusCode': 200,
-        'body': 'Upload successful!'
+    # Define source and destination keys (object names)
+    source_key = 'Input/BeStill.jpg'    # This is where the image currently is
+    destination_key = 'Output/BeStill.jpg'  # This is where we want to copy it
+
+    # Create the source dict for copy_object
+    copy_source = {
+        'Bucket': bucket_name,
+        'Key': source_key
     }
+
+    try:
+        # Perform the copy
+        s3.copy_object(Bucket=bucket_name, CopySource=copy_source, Key=destination_key)
+        return {
+            'statusCode': 200,
+            'body': f'Successfully copied {source_key} to {destination_key}'
+        }
+    except Exception as e:
+        print(f"Error: {e}")
+        return {
+            'statusCode': 500,
+            'body': 'Failed to copy object'
+        }
